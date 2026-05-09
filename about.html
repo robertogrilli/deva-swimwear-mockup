@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEVA — About</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Caveat:wght@400;600&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FFF5EE;
+    --cream-dark: #F5EBE0;
+    --brown: #3D2B1F;
+    --brown-light: #6B5444;
+    --gold: #C5A55A;
+    --gold-light: #D4BA7A;
+    --pink: #E8A0B4;
+    --pink-soft: #F2C4D0;
+    --white: #FFFFFF;
+    --black: #1A1A1A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--brown);
+    overflow-x: hidden;
+  }
+
+  /* ===== ANNOTATION BAR ===== */
+  .annotation-bar {
+    background: var(--brown);
+    color: var(--cream);
+    text-align: center;
+    padding: 10px 20px;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    font-weight: 500;
+  }
+  .annotation-bar span { color: var(--gold); font-weight: 700; }
+
+  /* ===== HEADER ===== */
+  header {
+    position: fixed;
+    top: 38px; left: 0; right: 0;
+    z-index: 900;
+    padding: 20px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.4s, backdrop-filter 0.4s;
+  }
+  header.scrolled {
+    background: rgba(255, 245, 238, 0.95);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 1px 20px rgba(61,43,31,0.06);
+  }
+  .nav-left, .nav-right {
+    display: flex;
+    gap: 32px;
+    flex: 1;
+  }
+  .nav-right { justify-content: flex-end; }
+  .nav-left a, .nav-right a {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--white);
+    transition: color 0.3s;
+    position: relative;
+  }
+  header.scrolled .nav-left a,
+  header.scrolled .nav-right a { color: var(--brown); }
+  .nav-left a.active,
+  header.scrolled .nav-left a.active { color: var(--gold); }
+  .nav-left a::after, .nav-right a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1.5px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-left a:hover::after, .nav-right a:hover::after,
+  .nav-left a.active::after { width: 100%; }
+  .logo-center {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    letter-spacing: 8px;
+    color: var(--gold);
+    font-weight: 300;
+    text-decoration: none;
+    padding: 0 40px;
+    white-space: nowrap;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative;
+    height: 70vh;
+    min-height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    margin-top: 38px;
+    background: var(--brown);
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(61,43,31,0.85) 0%, rgba(26,17,10,0.7) 100%);
+    z-index: 1;
+  }
+  .hero-texture {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    z-index: 0;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 24px;
+    max-width: 800px;
+  }
+  .hero-eyebrow {
+    font-family: 'Caveat', cursive;
+    font-size: 20px;
+    color: var(--gold-light);
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .hero-content h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(60px, 10vw, 110px);
+    letter-spacing: 16px;
+    color: var(--white);
+    line-height: 0.9;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.5s forwards;
+  }
+  .hero-line {
+    width: 60px;
+    height: 1.5px;
+    background: var(--gold);
+    margin: 28px auto 24px;
+    opacity: 0;
+    animation: fadeIn 0.8s 0.9s forwards;
+  }
+  .hero-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: rgba(255,255,255,0.65);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.8s 1s forwards;
+  }
+
+  /* ===== INTRO SECTION ===== */
+  .intro {
+    background: var(--cream);
+    padding: 120px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    max-width: 1200px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  .intro-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+  .intro-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(32px, 4vw, 48px);
+    font-style: italic;
+    font-weight: 300;
+    color: var(--brown);
+    line-height: 1.25;
+  }
+  .intro-text {
+    padding-top: 12px;
+  }
+  .intro-text p {
+    font-size: 16px;
+    line-height: 1.85;
+    color: var(--brown-light);
+    margin-bottom: 24px;
+    font-weight: 300;
+  }
+  .intro-text p:last-child { margin-bottom: 0; }
+
+  /* ===== DIVIDER ===== */
+  .section-divider {
+    width: 100%;
+    height: 1px;
+    background: var(--cream-dark);
+  }
+
+  /* ===== STORY SECTION ===== */
+  .story {
+    background: var(--cream-dark);
+    padding: 100px 48px;
+  }
+  .story-inner {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .story-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    margin-bottom: 40px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .story-block {
+    margin-bottom: 48px;
+  }
+  .story-block p {
+    font-size: 17px;
+    line-height: 2;
+    color: var(--brown);
+    font-weight: 300;
+  }
+  .story-block p + p { margin-top: 24px; }
+  .story-highlight {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 22px;
+    line-height: 1.6;
+    color: var(--brown);
+    border-left: 2px solid var(--gold);
+    padding-left: 28px;
+    margin: 52px 0;
+    font-weight: 400;
+  }
+
+  /* ===== QUOTE BAND ===== */
+  .quote-band {
+    background: var(--brown);
+    padding: 100px 48px;
+    text-align: center;
+  }
+  .quote-band .caveat-pre {
+    font-family: 'Caveat', cursive;
+    font-size: 20px;
+    color: var(--gold-light);
+    margin-bottom: 20px;
+    display: block;
+  }
+  .quote-band blockquote {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 6vw, 72px);
+    letter-spacing: 8px;
+    color: var(--white);
+    line-height: 1.1;
+    max-width: 900px;
+    margin: 0 auto 32px;
+  }
+  .quote-band blockquote em {
+    font-style: normal;
+    color: var(--gold);
+  }
+  .quote-band cite {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-style: normal;
+  }
+
+  /* ===== VALUES GRID ===== */
+  .values {
+    background: var(--cream);
+    padding: 100px 48px;
+  }
+  .values-header {
+    text-align: center;
+    margin-bottom: 72px;
+  }
+  .values-header .label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    display: block;
+  }
+  .values-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(28px, 4vw, 42px);
+    font-style: italic;
+    font-weight: 300;
+    color: var(--brown);
+  }
+  .values-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px 60px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .value-item {
+    border-top: 1px solid var(--gold);
+    padding-top: 28px;
+  }
+  .value-number {
+    font-family: 'Caveat', cursive;
+    font-size: 16px;
+    color: var(--gold);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .value-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--brown);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .value-desc {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--brown-light);
+    font-weight: 300;
+  }
+
+  /* ===== CTA BAND ===== */
+  .cta-band {
+    background: var(--cream-dark);
+    padding: 80px 48px;
+    text-align: center;
+    border-top: 1px solid rgba(61,43,31,0.08);
+  }
+  .cta-band .caveat-text {
+    font-family: 'Caveat', cursive;
+    font-size: 20px;
+    color: var(--brown-light);
+    margin-bottom: 12px;
+    display: block;
+  }
+  .cta-band h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(28px, 4vw, 42px);
+    letter-spacing: 6px;
+    color: var(--brown);
+    margin-bottom: 32px;
+    text-transform: uppercase;
+  }
+  .cta-btn {
+    display: inline-block;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--cream);
+    background: var(--brown);
+    padding: 16px 56px;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .cta-btn:hover {
+    background: var(--gold);
+    color: var(--brown);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--brown);
+    color: var(--cream);
+    padding: 40px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+  footer .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    letter-spacing: 6px;
+    color: var(--gold);
+    font-weight: 300;
+  }
+  footer p { color: rgba(255,245,238,0.4); font-size: 12px; }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  /* ===== SCROLL REVEAL ===== */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+  .reveal-delay-6 { transition-delay: 0.6s; }
+</style>
+</head>
+<body>
+
+<!-- ANNOTATION BAR -->
+<div class="annotation-bar">
+  Mockup locale — <span>About Page</span> — DEVA Swimwear
+</div>
+
+<!-- HEADER -->
+<header id="mainHeader">
+  <nav class="nav-left">
+    <a href="index.html">Home</a>
+    <a href="#" class="active">About</a>
+  </nav>
+  <a href="index.html" class="logo-center">DEVA</a>
+  <nav class="nav-right">
+    <a href="#">Collezioni</a>
+    <a href="#">Contatti</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-texture"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">la nostra storia</div>
+    <h1>DIETRO<br>AL BRAND</h1>
+    <div class="hero-line"></div>
+    <p class="hero-sub">Deva Swimwear — Nate per te</p>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section style="background: var(--cream); padding: 0;">
+  <div class="intro">
+    <div>
+      <p class="intro-label reveal">Chi siamo</p>
+      <h2 class="intro-heading reveal">Perché pensiamo di non essere mai abbastanza?</h2>
+    </div>
+    <div class="intro-text reveal">
+      <p>Deva nasce da due ragazze come te. Due amiche, due vite normali, fatte di scelte prese tempo fa… quando sembrava tutto giusto.</p>
+      <p>Poi però arrivi a un certo punto. Ti fermi. Ti guardi indietro e ti chiedi se rifaresti davvero tutto allo stesso modo. Se quelle scelte erano davvero tue.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- STORY -->
+<section class="story">
+  <div class="story-inner">
+    <p class="story-label reveal">La nostra storia</p>
+
+    <div class="story-block reveal">
+      <p>E intanto ti guardi intorno e sembra che tutti abbiano la vita perfetta. Ma più guardi bene, più capisci che è solo apparenza. Che in realtà siamo tutti un po' dentro la stessa cosa: cercare di fare la scelta "giusta" per non essere giudicati.</p>
+    </div>
+
+    <blockquote class="story-highlight reveal">
+      "E allora noi abbiamo deciso di fare l'opposto. Di credere davvero in questo progetto. Prima di tutto per noi stesse, ma anche per tutte voi."
+    </blockquote>
+
+    <div class="story-block reveal">
+      <p>Perché Deva non nasce per inseguire un ideale. Nasce per creare uno spazio in cui puoi finalmente riconoscerti. Dove il costume è un modo per farti sentire parte di qualcosa di più grande.</p>
+      <p>Ripartiamo insieme da qui. Da quest'estate. Fatta di giornate al mare, risate con le amiche, momenti spontanei. Quelli veri.</p>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE BAND -->
+<section class="quote-band">
+  <span class="caveat-pre">non è solo un costume</span>
+  <blockquote class="reveal">
+    Indossare Deva<br>è <em>smettere di chiederti</em><br>se vai bene.
+  </blockquote>
+  <cite>— Deva Swimwear</cite>
+</section>
+
+<!-- VALUES GRID -->
+<section class="values">
+  <div class="values-header">
+    <span class="label">Quello in cui crediamo</span>
+    <h2>I pilastri di Deva</h2>
+  </div>
+  <div class="values-grid">
+
+    <div class="value-item reveal reveal-delay-1">
+      <span class="value-number">01</span>
+      <p class="value-title">Autenticità</p>
+      <p class="value-desc">Nessun filtro, nessuna posa. Solo tu, così come sei. Deva nasce per le ragazze reali, non per le versioni costruite che vediamo online.</p>
+    </div>
+
+    <div class="value-item reveal reveal-delay-2">
+      <span class="value-number">02</span>
+      <p class="value-title">Estate vera</p>
+      <p class="value-desc">Giornate al mare con le amiche, risate vere, momenti spontanei. Non una cartolina — un'estate come la vivi davvero tu.</p>
+    </div>
+
+    <div class="value-item reveal reveal-delay-3">
+      <span class="value-number">03</span>
+      <p class="value-title">Appartenenza</p>
+      <p class="value-desc">Deva non è solo un costume. È uno spazio in cui puoi riconoscerti. Sentirti parte di qualcosa di più grande, senza dover dimostrare niente.</p>
+    </div>
+
+    <div class="value-item reveal reveal-delay-4">
+      <span class="value-number">04</span>
+      <p class="value-title">Anti-standard</p>
+      <p class="value-desc">Contro gli ideali irraggiungibili e le scelte "giuste" dettate dagli altri. Noi abbiamo deciso di fare l'opposto — e ti invitiamo a farlo con noi.</p>
+    </div>
+
+    <div class="value-item reveal reveal-delay-5">
+      <span class="value-number">05</span>
+      <p class="value-title">Spontaneità</p>
+      <p class="value-desc">Ogni collezione cattura un'atmosfera, un luogo, un'emozione. Qualcosa che senti tua prima ancora di indossarla.</p>
+    </div>
+
+    <div class="value-item reveal reveal-delay-6">
+      <span class="value-number">06</span>
+      <p class="value-title">Libertà</p>
+      <p class="value-desc">Scegliere di vivere senza pressione, senza filtri, senza dover dimostrare niente a nessuno. È semplice. È Deva.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section class="cta-band">
+  <span class="caveat-text">scopri la prima collezione</span>
+  <h3>Deva. Finalmente te stessa.</h3>
+  <a href="index.html" class="cta-btn">Esplora Spain</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">DEVA</span>
+  <p>© 2026 Deva Swimwear — devabeachwear.it</p>
+</footer>
+
+<script>
+  // Header scroll effect
+  const header = document.getElementById('mainHeader');
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
